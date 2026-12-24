@@ -3,42 +3,50 @@ from math import sqrt
 
 def interpolate(brush, pos_i, pos, p_delta, p_density) -> []:
 
-    val = []
+    ret_value = []
 
     delta_x = pos[0] - pos_i[0]
     delta_y = pos[1] - pos_i[1]
 
     # check if the magnitude of displacement is greater than p_delta
     if delta_x**2 + delta_y**2 > p_delta**2:
+        print("INTERP")
         x = pos_i[0]
-        y = pos_i[0]
+        y = pos_i[1]
 
         x_increment = delta_x / p_density
         y_increment = delta_y / p_density
 
-        while x < x + delta_x:
+        x_end = x + delta_x
 
-            val.append((brush, (x, y)))
+        while x < x_end:
+            ret_value.append((brush, (x, y)))
 
             x = x + x_increment
             y = y + y_increment
+    else:
+        return
 
-    return val
+    return ret_value
 
 def main():
 
     # initial setup
-    width = 600
-    height = 400
+    width = 1000
+    height = 700
 
-    p_interp_delta = 100
+    p_interp_delta = 2
     p_interp_density_coefficient = 2
 
     bckgnd = pg.image.load("driver.png")
     brush = pg.image.load("air_brush.png")
 
-    width = bckgnd.get_width()
-    height = bckgnd.get_height()
+    has_backgnd = False
+    interp_on = False
+
+    if has_backgnd:
+        width = bckgnd.get_width()
+        height = bckgnd.get_height()
 
     sprites = []
 
@@ -46,11 +54,6 @@ def main():
     screen = pg.display.set_mode((width, height))
     clock = pg.time.Clock()
     running = True
-
-    has_backgnd = False
-    interp_on = False
-
-    pos_i = pg.mouse.get_pos()
 
     # main loop
     while running:
@@ -82,24 +85,23 @@ def main():
         if pg.mouse.get_pressed()[0] == True:
             pos = pg.mouse.get_pos()
 
-            if interp_on:
-                sprites.extend(
-                    interpolate(
-                        brush,
-                        pos_i,
-                        pos,
-                        p_interp_delta,
-                        p_interp_density_coefficient
-                    )
-                )
-
-            pos_i = pg.mouse.get_pos()
-
             pos = (pos[0] - brush.get_width() // 2, pos[1] - brush.get_height() // 2)
 
-            screen.blit(brush, pos)
+            if interp_on:
+                result = interpolate(
+                            brush,
+                            pos_i,
+                            pos,
+                            p_interp_delta,
+                            p_interp_density_coefficient
+                        )
+
+                if result != None:
+                    sprites.extend(result)
 
             sprites.append((brush, pos))
+
+            pos_i = pos
 
         # draw sprites
         for sp in sprites:
